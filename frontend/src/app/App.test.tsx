@@ -67,6 +67,13 @@ test('the number of cleaned files is shown only when it is large enough', async 
   vi.unstubAllGlobals()
 })
 
+test('a link can choose the language', () => {
+  history.replaceState(null, '', '/?lang=de')
+  render(<App createEngine={() => fake()} />)
+  expect(screen.getByRole('button', { name: 'PDF auswählen' })).toBeInTheDocument()
+  history.replaceState(null, '', '/')
+})
+
 test('closing throws the engine away together with the document', async () => {
   const engine = fake(), user = await start(engine)
   await user.click(await screen.findByRole('button', { name: 'Close document' }))

@@ -1,21 +1,30 @@
 # Blackout
 
-**Blacks out personal data in PDFs, entirely in your browser. The file is never sent anywhere.**
+**Blacks out personal data in PDFs, entirely in your browser. The file never leaves your device.**
 
-Many tools only paint a black bar over the text, which can still be copied from underneath. Blackout finds names, addresses, account numbers and more, lets you check them, deletes the letters from the file and then searches the new file once more.
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-black)](LICENSE) ![TypeScript](https://img.shields.io/badge/TypeScript-React-3178c6) ![Python](https://img.shields.io/badge/Python-FastAPI-3776ab) ![Model](https://img.shields.io/badge/own_model-22_MB-d6336c)
 
-![Checking the findings in a made-up letter](docs/images/review.png)
+[▶ Try it live](https://blackout.shabbir.pro/?lang=en) (no account needed) · [Results](docs/RESULTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Deutsche Fassung](README.de.md)
+
+[![Checking the findings in a made-up letter](docs/images/review-en.png)](https://blackout.shabbir.pro/?lang=en)
+
+## The problem
+
+Before a letter goes to a chatbot, a forum or an authority, names and account numbers should be gone. But many tools want you to upload the document first, and many only paint a black bar over text that can still be copied from underneath.
+
+Blackout finds the personal data on your own device, lets you check it, deletes the letters from the file and then searches the new file once more.
 
 ## Features
 
-- **Private:** documents are opened, searched and cleaned in the browser. Strict browser rules forbid contact with other servers, a counter shows every request made while a document is open, and it works offline.
-- **Real deletion:** text is removed from the PDF, along with previews, notes, metadata and invisible text.
-- **Its own language model:** 22 MB, for German and English. It runs on the normal processor; no graphics card is needed.
-- **You decide:** review every finding, add your own boxes, search, undo.
-- **Scanned pages** are read with Tesseract.
-- **Optional accounts** keep lists of words to always or never hide. The lists are encrypted in the browser, and the server cannot read them.
+- **Private by design.** Documents are read, searched and cleaned in the browser. A strict content security policy forbids contact with other servers, a counter shows every request made while a document is open, and the app works offline.
+- **Real deletion.** Text is removed from the PDF, along with previews, notes, metadata and invisible text.
+- **Its own compact language model.** 22 MB, for German and English, on the normal processor.
+- **You decide.** Review every finding, draw your own boxes, search, undo.
+- **Scanned pages** are read with text recognition.
+- **Optional accounts** store word lists that are encrypted in the browser. The server cannot read them.
+- **German and English**, keyboard operation, tested for accessibility.
 
-## Accuracy
+## Results
 
 Share of personal letters and digits that stay readable. Lower is better.
 
@@ -25,13 +34,38 @@ Share of personal letters and digits that stay readable. Lower is better.
 | 96 made-up German letters | 0.4 % |
 | 32 made-up English letters | 0.2 % |
 
-It has not been measured on real private letters, which can be harder. No tool finds everything, so always check the result before you share it. Methods and all numbers: [docs/RESULTS.md](docs/RESULTS.md).
+In the made-up German letters, the model alone leaves 0.5 % readable. The best free models tested leave 3.5 % and 3.7 %, and are at least six times as large. How this was measured, and what speaks for our model in this comparison: [docs/RESULTS.md](docs/RESULTS.md).
+
+It has not been measured on real private letters, which can be harder. **No tool finds everything, so always check the result before you share it.**
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[PDF] --> B[Read text<br/>PDFium, Tesseract]
+  B --> C[Find<br/>rules + own model]
+  C --> D[Review<br/>by a person]
+  D --> E[Delete<br/>from the file]
+  E --> F[Search the<br/>new file again]
+  F --> G[Clean PDF]
+```
+
+All of this runs in a web worker in the browser. The server only delivers the website and stores optional accounts.
+
+| Part | Built with |
+|---|---|
+| Website and PDF engine | TypeScript, React, Vite, PDFium and ONNX Runtime (WebAssembly) |
+| Model | PyTorch, fine-tuned from `multilingual-e5-small`, vocabulary cut and reduced to 4 bits |
+| Server | Python, FastAPI, SQLite |
+| Operation | Docker, Terraform, 128 MB of memory |
+| Tests | Vitest, Playwright (Chromium, Firefox, WebKit), pytest |
 
 ## Quick start
 
-You need Docker, [Node.js](https://nodejs.org) 24, [uv](https://docs.astral.sh/uv/) and [Terraform](https://www.terraform.io). On Windows, run the commands in Git Bash.
+You need Docker, [Node.js](https://nodejs.org) 24, [uv](https://docs.astral.sh/uv/) and [Terraform](https://www.terraform.io). On Windows, use Git Bash.
 
 ```bash
+git clone https://github.com/shabbirshuvo/blackout.git && cd blackout
 cp .env.example .env          # set ADMIN_USERNAME and ADMIN_PASSWORD
 source scripts/env.sh         # keeps caches and tools inside this folder
 terraform -chdir=infra init
@@ -50,13 +84,13 @@ bash scripts/dev.sh           # website on port 5200, API on port 8200
 
 | Folder | Content |
 |---|---|
-| `frontend/` | The website and the PDF engine (React, TypeScript, Vite) |
-| `backend/` | Accounts and admin area (Python, FastAPI, SQLite) |
-| `lab/` | The model, its training code, test documents and scoring (Python) |
-| `infra/` | Container setup (Terraform) |
-| `shared/` | Files used by both website and server |
+| `frontend/` | Website and PDF engine |
+| `backend/` | Accounts and admin area |
+| `lab/` | Model, training code, test documents, scoring |
+| `infra/` | Container setup |
+| `shared/` | Files used by website and server |
 
-How the parts work together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Tests and contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+Tests and contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limits
 

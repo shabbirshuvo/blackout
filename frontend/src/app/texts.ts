@@ -214,7 +214,10 @@ export const texts = { de, en }
 export type Texts = typeof de
 
 const KEY = 'blackout-language'
+/** A link can ask for a language with ?lang=de or ?lang=en. */
 export function firstLanguage(): Lang {
+  const asked = new URLSearchParams(location.search).get('lang')
+  if (asked === 'de' || asked === 'en') return asked
   try { const kept = localStorage.getItem(KEY); if (kept === 'de' || kept === 'en') return kept } catch { /* storage can be switched off */ }
   return navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en'
 }
