@@ -1,0 +1,36 @@
+# secrets
+.env
+.env.*
+!.env.example
+!.env.deploy.example
+*.local.md
+# local tools, caches and data
+tools/
+.cache/
+.tmp/
+data/
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+# node
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars
+# training and test material that can be made or downloaded again
+lab/cache/
+lab/runs/
+# copied from lab/cache before dev and build
+frontend/public/models/

@@ -1,0 +1,10 @@
+{
+  "name": "Blackout",
+  "short_name": "Blackout",
+  "description": "Black out personal data in a PDF, on your own device.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7b5c4",
+  "theme_color": "#f7b5c4",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

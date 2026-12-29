@@ -1,0 +1,59 @@
+[project]
+name = "blackout-lab"
+version = "0.1.0"
+description = "Test documents, scoring and training for Blackout"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "faker>=40",
+    "httpx>=0.28",
+    "numpy>=2",
+    "onnxruntime>=1.23",
+    "pdfminer-six>=20250506",
+    "pyarrow>=27.0.0",
+    "pypdf>=6",
+    "tokenizers>=0.22,<1",
+]
+
+[dependency-groups]
+dev = [
+    "fpdf2>=2.9.0",
+    "pytest>=9",
+    "reportlab>=5.2.0",
+    "ruff>=0.14",
+    "typst>=0.15.2",
+]
+train = [
+    "onnx>=1.24.0",
+    "onnxscript>=0.7.2",
+    "safetensors>=0.8.0",
+    "torch>=2.14.1",
+    "transformers>=5.27.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/lab/write_templates.py" = ["E501"]
+"src/lab/train*.py" = ["E501"]
+"src/lab/shrink.py" = ["E501"]
+"src/lab/lexicon.py" = ["E501"]
+"src/lab/export_model.py" = ["E501"]
+"tests/test_training.py" = ["E501"]
+"pdf_proof/*" = ["E501"]
+
+# Only for training: uv sync --group train
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
