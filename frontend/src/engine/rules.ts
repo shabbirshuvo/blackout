@@ -1,4 +1,4 @@
-// Finds personal data that has a fixed form. No AI, always the same result.
+// Finds personal data that has a fixed form. Fixed patterns, always the same result.
 import { cardOk, ibanOk, socialOk, taxIdOk } from './checks.ts'
 import type { Kind, Span } from './types.ts'
 

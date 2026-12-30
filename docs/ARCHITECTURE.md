@@ -20,7 +20,7 @@ Errors from the worker are only codes, because a message could contain parts of 
 
 | Decision | Reason |
 |---|---|
-| No upload and no online AI | The document must not leave the device |
+| No upload and no outside services | The document must not leave the device |
 | PDFium for reading and deleting | It can really remove text, and its licence is permissive |
 | Every word the model touches is hidden completely | Misses less, and no half words stay |
 | An IBAN is hidden even if its check digits are wrong | A typing mistake is still somebody's account |
