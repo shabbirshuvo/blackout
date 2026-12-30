@@ -3,7 +3,7 @@ import type { Gray, Reader, Reading, Rect } from './ocr.ts'
 import { covers, fromShares, holds, type Letters } from './text.ts'
 import type { Box, View } from './types.ts'
 
-export interface PageWord { letters: { code: number; box: Box }[]; vertical: boolean; endsLine: boolean }
+export interface PageWord { letters: { code: number; box: Box }[]; vertical: boolean; endsLine: boolean; /** See `Letters`. */ unsure: boolean }
 
 /** Below this, the page may stand on its head. */
 const SURE = 65
@@ -60,8 +60,9 @@ export function readPage(reader: Reader, picture: Gray, view: View, parts: Box[]
     return fromShares(view, s)
   }
   const vertical = (turns % 2 === 1) !== Math.abs(view[1]) > Math.abs(view[0])
+  const tall = best.words.map((w) => w.box.bottom - w.box.top).sort((a, b) => a - b)[best.words.length >> 1] * 1.8
   return best.words.filter((w) => /[\p{L}\p{N}]/u.test(w.text) && w.sure >= (best.sure < NO_TEXT ? NO_TEXT : 0)).map((w) => ({
-    vertical, endsLine: w.endsLine,
+    vertical, endsLine: w.endsLine, unsure: w.box.bottom - w.box.top > tall,
     letters: w.letters.flatMap(({ text, box }, i) => {
       // As high as the whole word and without gaps, so that the bar covers everything.
       // A little wider at both ends, because the edge of a letter easily peeks out.
@@ -88,15 +89,16 @@ export function addWords(page: Letters, words: PageWord[]): Letters {
     return !known({ left: Math.min(...all.map((b) => b.left)), bottom: Math.min(...all.map((b) => b.bottom)), right: Math.max(...all.map((b) => b.right)), top: Math.max(...all.map((b) => b.top)) })
   })
   if (!fresh.length) return page
-  const more: { code: number; box?: Box; vertical?: boolean }[] = codes.length ? [{ code: 10 }] : []
-  for (const w of fresh) { more.push(...w.letters.map((l) => ({ ...l, vertical: w.vertical })), { code: w.endsLine ? 10 : 32 }) }
-  const n = codes.length + more.length, out = { codes: new Uint32Array(n), boxes: new Float32Array(n * 4), vertical: new Uint8Array(n), hidden: new Uint8Array(n), read: new Uint8Array(n) }
+  const more: { code: number; box?: Box; vertical?: boolean; unsure?: boolean }[] = codes.length ? [{ code: 10 }] : []
+  for (const w of fresh) { more.push(...w.letters.map((l) => ({ ...l, vertical: w.vertical, unsure: w.unsure })), { code: w.endsLine ? 10 : 32 }) }
+  const n = codes.length + more.length, out = { codes: new Uint32Array(n), boxes: new Float32Array(n * 4), vertical: new Uint8Array(n), hidden: new Uint8Array(n), read: new Uint8Array(n), unsure: new Uint8Array(n) }
   out.codes.set(codes); out.boxes.set(boxes); out.vertical.set(page.vertical); if (page.hidden) out.hidden.set(page.hidden)
-  more.forEach(({ code, box, vertical }, k) => {
+  more.forEach(({ code, box, vertical, unsure }, k) => {
     const i = codes.length + k
     out.codes[i] = code; out.read[i] = 1
     if (box) out.boxes.set([box.left, box.bottom, box.right, box.top], i * 4)
     if (vertical) out.vertical[i] = 1
+    if (unsure) out.unsure[i] = 1
   })
   return out
 }

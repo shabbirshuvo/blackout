@@ -9,7 +9,7 @@ import { Account } from './Account.tsx'
 import { Admin } from './Admin.tsx'
 import { accountTexts } from './accountTexts.ts'
 import { Done } from './Done.tsx'
-import { change, EMPTY, toArea } from './edits.ts'
+import { change, EMPTY, signatureAreas, toArea } from './edits.ts'
 import { Landing } from './Landing.tsx'
 import { Legal } from './Legal.tsx'
 import { PAGES, reveal, type Imprint } from './legal.ts'
@@ -176,7 +176,7 @@ export function App({ createEngine = newEngine, onLoaded }: { createEngine?: () 
     if (!e || !info) return
     setError(null); setState({ at: 'busy', step: 'clean' })
     try {
-      const cleaned = await e.clean(chosen.map(({ start, end, kind }) => ({ start, end, kind })), boxes.map((b) => toArea(b, info.pages[b.page].view)))
+      const cleaned = await e.clean(chosen.filter((f) => f.kind !== 'SIGN').map(({ start, end, kind }) => ({ start, end, kind })), [...signatureAreas(chosen), ...boxes.map((b) => toArea(b, info.pages[b.page].view))])
       if (mine !== run.current) return
       if (!isSample.current) count(cleaned.report.ok ? 'cleaned' : 'refused')
       setState({ at: 'done', cleaned, count: chosen.length + boxes.length })

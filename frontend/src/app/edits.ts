@@ -1,5 +1,5 @@
 // What the user has changed: findings switched off, words and boxes added. With undo and redo.
-import { fromShares } from '../engine/text.ts'
+import { barOf, fromShares } from '../engine/text.ts'
 import type { Area, Finding, Span, View } from '../engine/types.ts'
 
 /** In shares of the shown page, from its top left corner. */
@@ -36,7 +36,7 @@ export function change(h: History, action: Action): History {
 
 export interface Item { key: string; text: string; findings: Finding[] }
 export interface Group { kind: Finding['kind']; items: Item[] }
-const ORDER: Finding['kind'][] = ['OWN', 'PERSON', 'ADDRESS', 'BIRTH', 'PHONE', 'EMAIL', 'IBAN', 'CARD', 'TAX', 'SOCIAL', 'PLATE', 'NUMBER', 'ONLINE', 'ORG']
+const ORDER: Finding['kind'][] = ['OWN', 'PERSON', 'SIGN', 'ADDRESS', 'BIRTH', 'PHONE', 'EMAIL', 'IBAN', 'CARD', 'TAX', 'SOCIAL', 'PLATE', 'NUMBER', 'ONLINE', 'ORG']
 
 /** The same text is one line in the list, however often it stands in the document. */
 export function group(findings: Finding[]): Group[] {
@@ -56,5 +56,8 @@ export function mergeHits(hits: Finding[], known: Finding[]) {
   const inside = known.filter((k) => hits.some((h) => covers(k, h)))
   return { ids: inside.map((k) => k.id), findings: hits.filter((h) => !inside.some((k) => covers(k, h))) }
 }
+
+/** A signature is deleted like a box that the user has drawn: exactly what the black bar shows. */
+export const signatureAreas = (findings: Finding[]): Area[] => findings.filter((f) => f.kind === 'SIGN').flatMap((f) => f.places.map((p) => ({ page: p.page, box: barOf(p) })))
 
 export const toArea = ({ page, ...shares }: OwnBox, view: View): Area => ({ page, box: fromShares(view, shares) })

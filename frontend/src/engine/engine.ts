@@ -6,6 +6,7 @@ import { Pdf } from './pdf.ts'
 import { complete } from './find.ts'
 import { addWords, readPage } from './scan.ts'
 import { findWords } from './search.ts'
+import { findSignatures } from './signatures.ts'
 import { buildText, hiddenSpans, isJunk, marked, placesOf, spansIn, wholeReadWords, type Letters, type ReadText } from './text.ts'
 import type { Version } from './protocol.ts'
 import type { Area, CheckReport, DocumentInfo, Finding, Found, Picture, Span } from './types.ts'
@@ -64,6 +65,9 @@ export class Engine {
     const found = await (await this.model).find(text, undefined, (share) => progress?.(reading + share * (1 - reading)))
     const findings = wholeReadWords(current.content, complete(text, found))
       .filter((s) => hidden.subarray(s.start, s.end).includes(0)).map((s) => this.describe(s))
+    // 3. Signatures are ink, not text.
+    const { content } = current, signatures = findSignatures(content, info.pages.map((p) => p.view), info.pages.map((p) => p.width), (p) => pdf.gray(p))
+    findings.push(...signatures.map((place): Finding => ({ start: -1, end: -1, kind: 'SIGN', id: this.nextId++, text: '', places: [place] })))
     return { findings, read, unreadable: [...new Set([...info.unreadable, ...current.junk])].filter((p) => !read.includes(p)).sort((a, b) => a - b) }
   }
 

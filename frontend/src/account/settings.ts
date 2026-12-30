@@ -12,7 +12,7 @@ export interface Settings {
 }
 export const NONE: Settings = { off: [], always: [], never: [] }
 /** The user can always black out their own words, so OWN is not in the list. */
-export const KINDS: Kind[] = ['PERSON', 'ADDRESS', 'BIRTH', 'PHONE', 'EMAIL', 'IBAN', 'CARD', 'TAX', 'SOCIAL', 'PLATE', 'NUMBER', 'ONLINE', 'ORG']
+export const KINDS: Kind[] = ['PERSON', 'SIGN', 'ADDRESS', 'BIRTH', 'PHONE', 'EMAIL', 'IBAN', 'CARD', 'TAX', 'SOCIAL', 'PLATE', 'NUMBER', 'ONLINE', 'ORG']
 
 const plain = (text: string) => text.replace(/\s+/g, ' ').trim()
 const same = (text: string) => plain(text).toLowerCase()

@@ -1,6 +1,8 @@
 export type Kind =
   | 'PERSON' | 'ADDRESS' | 'EMAIL' | 'PHONE' | 'BIRTH' | 'NUMBER' | 'ONLINE' | 'ORG'
   | 'IBAN' | 'TAX' | 'SOCIAL' | 'CARD' | 'PLATE'
+  /** A signature: ink, not text. Its span is empty, only its place counts. */
+  | 'SIGN'
   /** Searched or drawn by the user. */
   | 'OWN'
 

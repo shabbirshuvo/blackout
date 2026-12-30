@@ -27,7 +27,8 @@ function List({ groups, off, onSwitch, onShow }: { groups: Group[]; off: Readonl
       <section key={kind} className="group" aria-label={name}>
         <h2><label><Check on={ids.filter((i) => !off.has(i)).length} all={ids.length} label={t.all(name)} onChange={(on) => onSwitch(ids, on)} />{name}</label></h2>
         <ul>
-          {items.map(({ key, text, findings }) => {
+          {items.map(({ key, text: words, findings }) => {
+            const text = kind === 'SIGN' ? t.signature : words
             const own = findings.map((f) => f.id), on = own.filter((i) => !off.has(i)).length
             return (
               <li key={key} className={on ? '' : 'off'}>
@@ -131,7 +132,7 @@ export function Review({ engine, info, applied, read, findings, history, dispatc
         {info.pages.map((p, i) => (
           <PageView key={i} engine={engine} version="original" page={i} ratio={p.width / p.height} label={t.page(i + 1)} onSeen={onSeen}>
             {bars.get(i)?.map(({ f, n, place: x }) => (
-              <span key={`${f.id}-${n}`} data-finding={f.id} aria-hidden="true" title={f.text.replace(/\s+/g, ' ')} style={place(toShares(p.view, barOf(x)))}
+              <span key={`${f.id}-${n}`} data-finding={f.id} aria-hidden="true" title={f.kind === 'SIGN' ? t.signature : f.text.replace(/\s+/g, ' ')} style={place(toShares(p.view, barOf(x)))}
                 className={`bar${off.has(f.id) ? ' off' : ''}${active === f.id ? ' active' : ''}`} onClick={() => onSwitch([f.id], off.has(f.id))} />
             ))}
             {boxes.map((b) => b.page === i && (

@@ -45,6 +45,22 @@ The letters belong to their publishers. They and the answer key are not part of 
 
 The German letters as slightly turned, grey pictures with noise: 0.3 % miss, 1.0 % over. The settings were adjusted on these same pages, so this is probably too good. Real scans and photos were not measured.
 
+## Signatures
+
+`lab/pdf_proof/signatures.py` makes letters with made-up signatures: scribbles and handwriting fonts, drawn in the PDF, pasted as a picture or scanned. A quarter of the letters is not signed.
+
+| 90 signatures on 120 pages | Complete | Partly | Missed | Something else taken for a signature |
+|---|---|---|---|---|
+| First set, used for building | 87 | 1 | 2 | 0 pages |
+| **Second set, not looked at before measuring** | **87** | **1** | **2** | **0 pages** |
+
+In the 43 published letters there were two wrong hits, both on one scanned bill: a badge with a number and a coloured line of print. Only places below a closing line or around a signature label are searched, so a signature anywhere else is missed. Real signatures and photos of paper were hardly measured.
+
+```bash
+(cd lab && uv run python pdf_proof/signatures.py ../.tmp/signatures 5000)
+(cd frontend && node scripts/signatures.ts .tmp/signatures)
+```
+
 ## Deleting
 
 The cleaned files are searched with pypdf, pdfminer and through all objects in the PDF. In the test files, made with several PDF programs, none of the deleted values was found.

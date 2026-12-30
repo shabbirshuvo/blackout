@@ -19,6 +19,7 @@ Blackout finds the personal data on your own device, lets you check it, deletes 
 - **Private by design.** Documents are read, searched and cleaned in the browser. A strict content security policy forbids contact with other servers, a counter shows every request made while a document is open, and the app works offline.
 - **Real deletion.** Text is removed from the PDF, along with previews, notes, metadata and invisible text.
 - **Its own compact language model.** 22 MB, for German and English, on the normal processor.
+- **Signatures too.** It looks for ink below closing lines such as “Yours sincerely” and next to signature labels, whether it is drawn, pasted or scanned.
 - **You decide.** Review every finding, draw your own boxes, search, undo.
 - **Scanned pages** are read with text recognition.
 - **Optional accounts** store word lists that are encrypted in the browser. The server cannot read them.
@@ -34,6 +35,8 @@ Share of personal letters and digits that stay readable. Lower is better.
 | 96 made-up German letters | 0.4 % |
 | 32 made-up English letters | 0.2 % |
 
+Of 90 made-up signatures, 87 were covered completely, one partly and two were missed.
+
 In the made-up German letters, the model alone leaves 0.5 % readable. The best free models tested leave 3.5 % and 3.7 %, and are at least six times as large. How this was measured, and what speaks for our model in this comparison: [docs/RESULTS.md](docs/RESULTS.md).
 
 It has not been measured on real private letters, which can be harder. **No tool finds everything, so always check the result before you share it.**
@@ -43,7 +46,7 @@ It has not been measured on real private letters, which can be harder. **No tool
 ```mermaid
 flowchart LR
   A[PDF] --> B[Read text<br/>PDFium, Tesseract]
-  B --> C[Find<br/>rules + own model]
+  B --> C[Find<br/>rules, own model, signatures]
   C --> D[Review<br/>by a person]
   D --> E[Delete<br/>from the file]
   E --> F[Search the<br/>new file again]
@@ -94,7 +97,8 @@ Tests and contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limits
 
-- Handwriting is not recognised, and scans cause reading mistakes. You can draw boxes yourself.
+- Handwriting is not read. Signatures are only looked for below closing lines and next to signature labels.
+- Scans cause reading mistakes. You can draw boxes yourself.
 - A bar still shows roughly how long the text was.
 - Bookmarks, links and screen reader tags are lost in the cleaned file.
 - People may still be recognised from the context. The result is not automatically anonymous in the legal sense.

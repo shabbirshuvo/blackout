@@ -8,6 +8,8 @@ export interface Letters {
   hidden?: Uint8Array
   /** 1: read from a picture, not stored as text in the file. */
   read?: Uint8Array
+  /** 1: read from a picture and much taller than the rest, so it may be handwriting. */
+  unsure?: Uint8Array
 }
 
 export interface ReadText {

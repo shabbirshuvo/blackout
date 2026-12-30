@@ -60,14 +60,16 @@ test('from the sample to the finished file', async ({ page }) => {
   expect(problems).toEqual([])
 })
 
-test('a drawn box deletes the signature, and undo brings it back', async ({ page }) => {
+test('the signature is found, a drawn box deletes a drawing, and undo brings it back', async ({ page }) => {
   await openSample(page)
   await openList(page)
+  // Found by itself. Switched off here, so that the box has to do the work.
+  await page.getByRole('checkbox', { name: 'Unterschrift', exact: true }).uncheck()
   await page.getByRole('button', { name: 'Kasten zeichnen' }).click()
   const sheet = page.locator('.sheet').first()
   await sheet.locator('.end').scrollIntoViewIfNeeded()
   const r = (await sheet.boundingBox())!, at = (x: number, y: number) => [r.x + r.width * x, r.y + r.height * y] as const
-  await page.mouse.move(...at(0.1, 0.58)); await page.mouse.down(); await page.mouse.move(...at(0.3, 0.6)); await page.mouse.move(...at(0.4, 0.64)); await page.mouse.up()
+  await page.mouse.move(...at(0.1, 0.58)); await page.mouse.down(); await page.mouse.move(...at(0.15, 0.6)); await page.mouse.move(...at(0.2, 0.64)); await page.mouse.up()
   await expect(page.locator('.own:not(.draft)')).toHaveCount(1)
   await page.keyboard.press('Control+z')
   await expect(page.locator('.own')).toHaveCount(0)

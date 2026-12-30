@@ -47,7 +47,8 @@ const de = {
 
   limitsTitle: 'Was Blackout nicht kann',
   limits: [
-    'Text in gescannten Seiten liest es aus dem Bild. Dabei entstehen Fehler, und Handschrift erkennt es nicht. Dort zeichnen Sie die Kästen selbst.',
+    'Text in gescannten Seiten liest es aus dem Bild. Dabei entstehen Fehler, und Handschrift liest es nicht. Dort zeichnen Sie die Kästen selbst.',
+    'Unterschriften findet es nur unter einer Grußformel oder neben dem Wort „Unterschrift“. An anderen Stellen zeichnen Sie einen Kasten.',
     'Ein Balken zeigt weiterhin, wie lang der Text ungefähr war.',
     'Lesezeichen, Links und angehängte Dateien fehlen in der neuen Datei. Formularfelder lassen sich nicht mehr ausfüllen, und digitale Unterschriften gelten nicht mehr.',
     'Aus dem Zusammenhang kann man Personen trotzdem erkennen. Das Ergebnis ist nicht automatisch anonym im Sinne des Gesetzes.',
@@ -102,8 +103,9 @@ const de = {
     load: 'Das Programm konnte nicht geladen werden. Prüfen Sie die Verbindung und laden Sie die Seite neu.',
     failed: 'Das hat nicht geklappt. Ihre Datei wurde nicht verändert. Bitte versuchen Sie es noch einmal.',
   },
+  signature: 'Unterschrift',
   kinds: {
-    PERSON: 'Namen', ADDRESS: 'Adressen', EMAIL: 'E-Mail', PHONE: 'Telefon', BIRTH: 'Geburtsdaten', NUMBER: 'Nummern', ONLINE: 'Internet',
+    PERSON: 'Namen', SIGN: 'Unterschriften', ADDRESS: 'Adressen', EMAIL: 'E-Mail', PHONE: 'Telefon', BIRTH: 'Geburtsdaten', NUMBER: 'Nummern', ONLINE: 'Internet',
     ORG: 'Firmen', IBAN: 'IBAN', TAX: 'Steuernummern', SOCIAL: 'Sozialversicherung', CARD: 'Kartennummern', PLATE: 'Kennzeichen', OWN: 'Eigene',
   } as Record<Kind, string>,
 }
@@ -149,7 +151,8 @@ const en: typeof de = {
 
   limitsTitle: 'What Blackout cannot do',
   limits: [
-    'It reads text in scanned pages from the picture. That causes mistakes, and it does not recognise handwriting. Draw the boxes there yourself.',
+    'It reads text in scanned pages from the picture. That causes mistakes, and it does not read handwriting. Draw the boxes there yourself.',
+    'It finds signatures only below a closing line such as “Yours sincerely” or next to the word “Signature”. Anywhere else, draw a box.',
     'A bar still shows roughly how long the text was.',
     'Bookmarks, links and attached files are missing from the new file. Form fields can no longer be filled in, and digital signatures are no longer valid.',
     'People can still be recognised from the context. The result is not automatically anonymous in the legal sense.',
@@ -204,8 +207,9 @@ const en: typeof de = {
     load: 'The program could not be loaded. Check your connection and reload the page.',
     failed: 'That did not work. Your file was not changed. Please try again.',
   },
+  signature: 'Signature',
   kinds: {
-    PERSON: 'Names', ADDRESS: 'Addresses', EMAIL: 'Email', PHONE: 'Phone', BIRTH: 'Dates of birth', NUMBER: 'Numbers', ONLINE: 'Internet',
+    PERSON: 'Names', SIGN: 'Signatures', ADDRESS: 'Addresses', EMAIL: 'Email', PHONE: 'Phone', BIRTH: 'Dates of birth', NUMBER: 'Numbers', ONLINE: 'Internet',
     ORG: 'Companies', IBAN: 'IBAN', TAX: 'Tax numbers', SOCIAL: 'Social insurance', CARD: 'Card numbers', PLATE: 'Licence plates', OWN: 'Your own',
   },
 }

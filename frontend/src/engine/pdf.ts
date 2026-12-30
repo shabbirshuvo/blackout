@@ -254,6 +254,18 @@ export class Pdf {
     } finally { free(at) }
   }
 
+  /** Drawings and pictures that lie completely under a box are taken out. Then the page can stay text. */
+  private deleteDrawings(page: number, boxes: Box[]) {
+    const { lib } = this, { malloc, free } = lib.pdfium.wasmExports, at = malloc(16)
+    for (let i = lib.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {
+      const object = lib.FPDFPage_GetObject(page, i)
+      if (![PATH, IMAGE, SHADING].includes(lib.FPDFPageObj_GetType(object)) || !lib.FPDFPageObj_GetBounds(object, at, at + 4, at + 8, at + 12)) continue
+      const [left, bottom, right, top] = new Float32Array(lib.pdfium.HEAPU8.buffer, at, 4)
+      if (boxes.some((b) => left >= b.left && right <= b.right && bottom >= b.bottom && top <= b.top) && lib.FPDFPage_RemoveObject(page, object)) lib.FPDFPageObj_Destroy(object)
+    }
+    free(at)
+  }
+
   /** Puts a picture of the loaded page behind it. When the page itself is deleted, what was under a black box is really gone. */
   private drawAsPicture(page: number, number: number) {
     const { lib, doc } = this, [w, h] = [lib.FPDF_GetPageWidthF(page), lib.FPDF_GetPageHeightF(page)]
@@ -294,6 +306,7 @@ export class Pdf {
     // From the last page to the first, because a picture takes the place of its page.
     for (let p = this.count - 1; p >= 0; p--) if (this.withPage(doc, p, (page) => {
       const lines = linesOn.get(p) ?? [], own = ownOn.get(p) ?? [], quiet = unseenOn.get(p) ?? [], here = [...lines, ...own]
+      if (own.length) this.deleteDrawings(page, own.map((a) => a.box))
       const picture = asPicture.includes(p) || lib.FPDFPage_CountObjects(page) > MOST_PARTS || this.overPicture(page, here.map((x) => x.box))
       this.deleteText(page, [...lines, ...quiet])
       if (here.length || quiet.length) this.deleteLeftovers(page, [...here, ...quiet])
