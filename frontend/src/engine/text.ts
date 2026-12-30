@@ -121,9 +121,9 @@ function sameLine(a: Box, b: Box, vertical: boolean): boolean {
   return overlap > Math.min(a2 - a1, b2 - b1) * 0.6 && gap < size * 2
 }
 
-/** The bar as it is drawn: a little lower than the line, because the tails of g and p reach out of it. */
+/** The bar as it is drawn: a little higher and lower than the line, because the tops of l and the tails of g reach out of it. */
 export function barOf({ box, vertical }: Pick<Place, 'box' | 'vertical'>): Box {
-  return vertical ? box : { ...box, bottom: box.bottom - (box.top - box.bottom) * 0.12 }
+  return vertical ? box : { ...box, top: box.top + (box.top - box.bottom) * 0.1, bottom: box.bottom - (box.top - box.bottom) * 0.12 }
 }
 
 export interface Shares { x1: number; y1: number; x2: number; y2: number }
